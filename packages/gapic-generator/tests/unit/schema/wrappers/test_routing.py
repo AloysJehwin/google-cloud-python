@@ -170,3 +170,29 @@ def test_routing_parameter_multi_segment_raises():
     )
     with pytest.raises(ValueError):
         param.key
+
+
+@pytest.mark.parametrize(
+    "path_template, expected_sample, expected_header",
+    [
+        (
+            "projects/{parent}",
+            {"parent": "projects/sample1"},
+            {"parent": "sample1"},
+        ),
+        (
+            "projects/{parent=*}",
+            {"parent": "projects/sample1"},
+            {"parent": "sample1"},
+        ),
+    ],
+)
+def test_routing_parameter_sample_request_shorthand_variable(
+    path_template, expected_sample, expected_header
+):
+    # Per AIP-4222, "{parent}" is shorthand for "{parent=*}", so both must
+    # produce the same sample request and the same routing header.
+    param = wrappers.RoutingParameter("parent", path_template)
+    assert json.loads(param.sample_request) == expected_sample
+    rule = wrappers.RoutingRule([param])
+    assert wrappers.RoutingRule.resolve(rule, param.sample_request) == expected_header

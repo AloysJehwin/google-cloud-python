@@ -27,3 +27,18 @@ def test_sample_from_path_template_no_inner():
     path_template = "projects/*/instances/*/tables/*"
     res = uri_sample.sample_from_path_template(field, path_template)
     assert res == {"table_name": "projects/sample1/instances/sample2/tables/sample3"}
+
+
+def test_sample_from_path_template_shorthand_variable():
+    # Per AIP-4222, "{parent}" is shorthand for "{parent=*}".
+    field = "parent"
+    path_template = "projects/{parent}"
+    res = uri_sample.sample_from_path_template(field, path_template)
+    assert res == {"parent": "projects/sample1"}
+
+
+def test_sample_from_path_template_shorthand_variable_only():
+    field = "name"
+    path_template = "{name}"
+    res = uri_sample.sample_from_path_template(field, path_template)
+    assert res == {"name": "sample1"}
