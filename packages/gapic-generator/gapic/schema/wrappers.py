@@ -1286,6 +1286,9 @@ class RoutingParameter:
         Returns:
             Pattern: A Pattern object that matches strings conforming to the path_template.
         """
+        # AIP-4222: a single trailing "/" in a path_template is ignored.
+        if len(path_template) > 1 and path_template.endswith("/"):
+            path_template = path_template[:-1]
         return re.compile(f"^{self._convert_to_regex(path_template)}$")
 
     @utils.cached_property

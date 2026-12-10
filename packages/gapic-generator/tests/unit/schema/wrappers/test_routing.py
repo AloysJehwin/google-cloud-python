@@ -170,3 +170,20 @@ def test_routing_parameter_multi_segment_raises():
     )
     with pytest.raises(ValueError):
         param.key
+
+
+@pytest.mark.parametrize(
+    "path_template, expected_pattern",
+    [
+        ("projects/{parent=*}/", r"^projects/(?P<parent>[^/]+)$"),
+        ("{parent=projects/*}/", r"^(?P<parent>projects/[^/]+)$"),
+        ("projects/{parent=*}", r"^projects/(?P<parent>[^/]+)$"),
+    ],
+)
+def test_routing_parameter_ignores_trailing_slash(path_template, expected_pattern):
+    # Per AIP-4222, a single trailing "/" in a path_template is ignored.
+    param = wrappers.RoutingParameter("parent", path_template)
+    regex = param.to_regex()
+    assert regex.pattern == expected_pattern
+    assert regex.match("projects/p1") is not None
+    assert json.loads(param.sample_request) == {"parent": "projects/sample1"}
